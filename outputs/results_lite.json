@@ -1,0 +1,80 @@
+{
+  "model": "lite (scikit-learn)",
+  "n_test": 315,
+  "ms_per_window_batch": 0.05,
+  "activity_accuracy": 0.9683,
+  "occupancy_accuracy": 0.9683,
+  "per_class": {
+    "empty": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "typing": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "speech": {
+      "precision": 0.917,
+      "recall": 0.88,
+      "f1": 0.898
+    },
+    "conversation": {
+      "precision": 0.864,
+      "recall": 0.905,
+      "f1": 0.884
+    },
+    "footsteps": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "music": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "crowd": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  },
+  "macro_precision": 0.9686,
+  "macro_recall": 0.9693,
+  "macro_f1": 0.9688,
+  "ece": 0.0195,
+  "anomaly": {
+    "acoustic only": {
+      "false_alarm_rate": 0.0127,
+      "acoustic_event_detection": 0.8042,
+      "contextual_event_detection": 0.0149,
+      "overall_recall": 0.387,
+      "auc_acoustic": 0.9917,
+      "auc_contextual": 0.5274
+    },
+    "context only": {
+      "false_alarm_rate": 0.0,
+      "acoustic_event_detection": 0.0,
+      "contextual_event_detection": 1.0,
+      "overall_recall": 0.5285,
+      "auc_acoustic": 0.4082,
+      "auc_contextual": 1.0
+    },
+    "fused (EchoSense)": {
+      "false_alarm_rate": 0.0063,
+      "acoustic_event_detection": 0.775,
+      "contextual_event_detection": 1.0,
+      "overall_recall": 0.8939,
+      "auc_acoustic": 0.9661,
+      "auc_contextual": 0.9975
+    }
+  },
+  "per_anomaly_type_detection": {
+    "glass_break": 1.0,
+    "alarm": 0.633,
+    "door_slam": 0.467,
+    "scream": 1.0
+  }
+}

@@ -1,0 +1,3134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>EchoSense — Real-Time Environmental Intelligence</title>
+
+<style>
+
+:root{
+    --bg:#07101d;
+    --panel:#0e192b;
+    --panel2:#111f35;
+    --line:#20304a;
+    --text:#edf4ff;
+    --muted:#91a0b8;
+
+    --green:#34d399;
+    --teal:#2dd4bf;
+    --blue:#60a5fa;
+    --yellow:#fbbf24;
+    --red:#fb7185;
+}
+
+*{
+    box-sizing:border-box;
+    margin:0;
+}
+
+html,
+body{
+    width:100%;
+    height:100%;
+}
+
+body{
+    background:
+        radial-gradient(circle at top right,#10213d 0,#07101d 40%),
+        var(--bg);
+
+    color:var(--text);
+
+    font-family:
+        system-ui,
+        -apple-system,
+        "Segoe UI",
+        sans-serif;
+
+    overflow:hidden;
+}
+
+.num{
+    font-variant-numeric:tabular-nums;
+}
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+header{
+    height:58px;
+
+    display:flex;
+    align-items:center;
+
+    gap:10px;
+
+    padding:0 18px;
+
+    border-bottom:1px solid var(--line);
+
+    background:#081321ee;
+
+    backdrop-filter:blur(10px);
+}
+
+.logo{
+    font-size:20px;
+    font-weight:800;
+}
+
+.logo span{
+    color:var(--teal);
+}
+
+.status-pill{
+    border:1px solid var(--line);
+    background:#101c30;
+
+    padding:5px 10px;
+
+    border-radius:999px;
+
+    font-size:12px;
+
+    color:var(--muted);
+}
+
+.live-dot::before{
+    content:"";
+
+    display:inline-block;
+
+    width:7px;
+    height:7px;
+
+    border-radius:50%;
+
+    background:var(--green);
+
+    margin-right:6px;
+
+    animation:pulse 1.5s infinite;
+}
+
+@keyframes pulse{
+    50%{
+        opacity:.3;
+    }
+}
+
+.spacer{
+    flex:1;
+}
+
+button,
+select{
+    font:inherit;
+
+    color:var(--text);
+
+    background:#16243c;
+
+    border:1px solid var(--line);
+
+    border-radius:8px;
+
+    padding:6px 10px;
+
+    cursor:pointer;
+}
+
+button:hover{
+    border-color:var(--teal);
+}
+
+button:focus-visible,
+select:focus-visible{
+    outline:2px solid var(--teal);
+}
+
+/* =========================================================
+   MAIN ALERT
+========================================================= */
+
+#mainAlert{
+    margin:12px 18px 0;
+
+    min-height:76px;
+
+    border:1px solid var(--line);
+
+    border-radius:14px;
+
+    background:var(--panel);
+
+    padding:13px 17px;
+
+    display:flex;
+
+    align-items:center;
+
+    gap:15px;
+
+    transition:.3s;
+}
+
+.alertIcon{
+    width:46px;
+    height:46px;
+
+    display:flex;
+
+    align-items:center;
+    justify-content:center;
+
+    border-radius:50%;
+
+    background:#12352f;
+
+    color:var(--green);
+
+    font-size:22px;
+
+    flex:none;
+}
+
+.alertContent{
+    min-width:0;
+}
+
+.alertTitle{
+    font-size:18px;
+    font-weight:750;
+}
+
+.alertText{
+    color:var(--muted);
+    margin-top:2px;
+}
+
+.alertConfidence{
+    margin-left:auto;
+
+    text-align:right;
+
+    flex:none;
+}
+
+.alertConfidence b{
+    display:block;
+
+    font-size:22px;
+}
+
+.alertConfidence span{
+    color:var(--muted);
+
+    font-size:11px;
+}
+
+/* alert states */
+
+#mainAlert.watch{
+    border-color:#6b5314;
+    background:#211b0c;
+}
+
+#mainAlert.watch .alertIcon{
+    background:#44360f;
+    color:var(--yellow);
+}
+
+#mainAlert.unusual{
+    border-color:#7b2737;
+    background:#2b111a;
+}
+
+#mainAlert.unusual .alertIcon{
+    background:#4a1b27;
+    color:var(--red);
+}
+
+/* =========================================================
+   LAYOUT
+========================================================= */
+
+main{
+    height:calc(100vh - 58px);
+
+    display:grid;
+
+    grid-template-columns:
+        minmax(0,1.45fr)
+        minmax(380px,.85fr);
+
+    gap:12px;
+
+    padding:12px 18px 16px;
+
+    min-height:0;
+}
+
+.left,
+.right{
+    display:flex;
+
+    flex-direction:column;
+
+    gap:12px;
+
+    min-height:0;
+}
+
+/* =========================================================
+   CARD
+========================================================= */
+
+.card{
+    background:
+        linear-gradient(
+            145deg,
+            #101d32,
+            #0c1728
+        );
+
+    border:1px solid var(--line);
+
+    border-radius:14px;
+
+    padding:13px 15px;
+
+    min-height:0;
+
+    display:flex;
+
+    flex-direction:column;
+}
+
+.cardTitle{
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    color:var(--muted);
+
+    font-size:12px;
+
+    font-weight:650;
+
+    margin-bottom:9px;
+}
+
+.cardTitle span{
+    font-weight:500;
+    opacity:.75;
+}
+
+/* =========================================================
+   WHAT IS HAPPENING
+========================================================= */
+
+.nowCard{
+    min-height:150px;
+}
+
+.nowLabel{
+    color:var(--muted);
+
+    font-size:12px;
+
+    text-transform:uppercase;
+
+    letter-spacing:.08em;
+}
+
+#activity{
+    font-size:34px;
+
+    font-weight:800;
+
+    margin-top:5px;
+
+    line-height:1.1;
+}
+
+.activitySub{
+    color:var(--muted);
+
+    margin-top:5px;
+}
+
+.metrics{
+    display:grid;
+
+    grid-template-columns:
+        repeat(3,1fr);
+
+    gap:8px;
+
+    margin-top:13px;
+}
+
+.metric{
+    background:#142238;
+
+    border-radius:9px;
+
+    padding:8px 10px;
+}
+
+.metric label{
+    display:block;
+
+    color:var(--muted);
+
+    font-size:11px;
+}
+
+.metric b{
+    display:block;
+
+    font-size:15px;
+
+    margin-top:2px;
+}
+
+/* =========================================================
+   VISUALIZATION
+========================================================= */
+
+.visual{
+    flex:1;
+
+    min-height:0;
+}
+
+.visualStage{
+    flex:1;
+
+    min-height:0;
+
+    position:relative;
+
+    background:#050b15;
+
+    border-radius:9px;
+
+    overflow:hidden;
+}
+
+.visualStage canvas{
+    position:absolute;
+
+    inset:0;
+
+    width:100%;
+    height:100%;
+}
+
+.waveCard{
+    flex:.9;
+}
+
+.specCard{
+    flex:1.1;
+}
+
+/* =========================================================
+   ENVIRONMENT STATUS
+========================================================= */
+
+.statusGrid{
+    display:grid;
+
+    grid-template-columns:
+        1fr 1fr;
+
+    gap:8px;
+}
+
+.statusBox{
+    background:#142238;
+
+    border-radius:9px;
+
+    padding:10px;
+}
+
+.statusBox label{
+    display:block;
+
+    color:var(--muted);
+
+    font-size:11px;
+
+    margin-bottom:4px;
+}
+
+.statusBox b{
+    font-size:15px;
+}
+
+.good{
+    color:var(--green);
+}
+
+.warning{
+    color:var(--yellow);
+}
+
+.danger{
+    color:var(--red);
+}
+
+/* =========================================================
+   SCORE
+========================================================= */
+
+.scoreNumber{
+    font-size:42px;
+
+    font-weight:800;
+
+    line-height:1;
+}
+
+.scoreRow{
+    display:flex;
+
+    align-items:end;
+
+    justify-content:space-between;
+}
+
+.stateBadge{
+    padding:4px 10px;
+
+    border-radius:999px;
+
+    font-size:11px;
+
+    font-weight:800;
+
+    background:#12352f;
+
+    color:var(--green);
+}
+
+.scoreBar{
+    height:9px;
+
+    background:#17253d;
+
+    border-radius:10px;
+
+    overflow:hidden;
+
+    margin:10px 0;
+}
+
+.scoreBar i{
+    display:block;
+
+    height:100%;
+
+    width:0;
+
+    border-radius:10px;
+
+    transition:.35s;
+}
+
+.smallStats{
+    display:flex;
+
+    justify-content:space-between;
+
+    color:var(--muted);
+
+    font-size:11px;
+}
+
+/* =========================================================
+   REASONS
+========================================================= */
+
+#reasons{
+    display:flex;
+
+    flex-direction:column;
+
+    gap:5px;
+
+    margin-top:9px;
+}
+
+.reason{
+    background:#142238;
+
+    padding:6px 8px;
+
+    border-radius:7px;
+
+    color:#bdc9dc;
+
+    font-size:12px;
+}
+
+.reason::before{
+    content:"✓";
+
+    color:var(--teal);
+
+    margin-right:6px;
+}
+
+/* =========================================================
+   OCCUPANCY
+========================================================= */
+
+.occupancy{
+    display:grid;
+
+    grid-template-columns:
+        repeat(4,1fr);
+
+    gap:5px;
+
+    margin-top:8px;
+}
+
+.occ{
+    background:#16243c;
+
+    color:var(--muted);
+
+    padding:6px 3px;
+
+    border-radius:7px;
+
+    text-align:center;
+
+    font-size:11px;
+
+    transition:.2s;
+}
+
+.occ.active{
+    background:#16453f;
+
+    color:var(--teal);
+
+    font-weight:750;
+}
+
+/* =========================================================
+   PROBABILITIES
+========================================================= */
+
+.probabilities{
+    margin-top:9px;
+
+    display:grid;
+
+    grid-template-columns:
+        1fr 1fr;
+
+    gap:5px 12px;
+
+    overflow:auto;
+
+    max-height:135px;
+}
+
+.prob{
+    font-size:11px;
+
+    color:var(--muted);
+}
+
+.probTop{
+    display:flex;
+
+    justify-content:space-between;
+}
+
+.probBar{
+    height:4px;
+
+    background:#18263d;
+
+    border-radius:5px;
+
+    margin-top:3px;
+
+    overflow:hidden;
+}
+
+.probBar i{
+    display:block;
+
+    height:100%;
+
+    width:0;
+
+    background:var(--blue);
+}
+
+/* =========================================================
+   TABS
+========================================================= */
+
+.tabs{
+    display:flex;
+
+    gap:5px;
+
+    margin-bottom:9px;
+
+    flex-wrap:wrap;
+}
+
+.tabs button{
+    font-size:11px;
+
+    padding:5px 9px;
+}
+
+.tabs button.active{
+    background:#16453f;
+
+    border-color:var(--teal);
+
+    color:var(--teal);
+}
+
+.tabPane{
+    display:none;
+
+    flex:1;
+
+    min-height:0;
+
+    overflow:auto;
+}
+
+.tabPane.active{
+    display:block;
+}
+
+/* =========================================================
+   EVENT LOG
+========================================================= */
+
+.event{
+    display:flex;
+
+    align-items:center;
+
+    gap:7px;
+
+    padding:6px 0;
+
+    border-bottom:1px solid var(--line);
+
+    font-size:12px;
+}
+
+.event time{
+    color:var(--muted);
+
+    min-width:63px;
+}
+
+.eventTag{
+    padding:2px 7px;
+
+    border-radius:99px;
+
+    font-size:10px;
+
+    font-weight:800;
+}
+
+.tagInfo{
+    color:var(--teal);
+
+    background:#123d39;
+}
+
+.tagWatch{
+    color:var(--yellow);
+
+    background:#42340e;
+}
+
+.tagHigh{
+    color:var(--red);
+
+    background:#4a1b27;
+}
+
+/* =========================================================
+   TECHNICAL
+========================================================= */
+
+.tech{
+    display:grid;
+
+    grid-template-columns:
+        1fr 1fr;
+
+    gap:7px;
+}
+
+.techItem{
+    background:#142238;
+
+    padding:8px;
+
+    border-radius:8px;
+}
+
+.techItem span{
+    display:block;
+
+    color:var(--muted);
+
+    font-size:10px;
+}
+
+.techItem b{
+    display:block;
+
+    margin-top:2px;
+
+    font-size:13px;
+}
+
+/* =========================================================
+   TOAST
+========================================================= */
+
+#toasts{
+    position:fixed;
+
+    right:18px;
+    top:72px;
+
+    width:320px;
+
+    z-index:50;
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:7px;
+
+    pointer-events:none;
+}
+
+.toast{
+    background:#142238;
+
+    border:1px solid var(--line);
+
+    border-left:4px solid var(--teal);
+
+    border-radius:10px;
+
+    padding:10px 12px;
+
+    box-shadow:0 12px 35px #0009;
+
+    animation:toastIn .3s ease;
+}
+
+.toast.high{
+    border-left-color:var(--red);
+
+    background:#321520;
+}
+
+.toast b{
+    display:block;
+
+    font-size:13px;
+}
+
+.toast small{
+    color:var(--muted);
+}
+
+@keyframes toastIn{
+    from{
+        opacity:0;
+        transform:translateX(20px);
+    }
+}
+
+/* =========================================================
+   LISTENING SCREEN
+========================================================= */
+
+#listen{
+    position:fixed;
+
+    inset:0;
+
+    z-index:100;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    flex-direction:column;
+
+    gap:15px;
+
+    background:#050b15f2;
+
+    backdrop-filter:blur(12px);
+
+    transition:.5s;
+}
+
+#listen.hidden{
+    opacity:0;
+
+    pointer-events:none;
+}
+
+.listenCircle{
+    width:150px;
+    height:150px;
+
+    position:relative;
+}
+
+.listenCircle svg{
+    width:100%;
+    height:100%;
+
+    transform:rotate(-90deg);
+}
+
+.listenCircle circle{
+    fill:none;
+
+    stroke-width:7;
+}
+
+#countdown{
+    position:absolute;
+
+    inset:0;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    font-size:40px;
+
+    font-weight:800;
+}
+
+#listenTitle{
+    font-size:19px;
+
+    font-weight:750;
+}
+
+#listenSub{
+    color:var(--muted);
+
+    max-width:360px;
+
+    text-align:center;
+
+    font-size:13px;
+}
+
+@media(max-width:1000px){
+
+    body{
+        overflow:auto;
+    }
+
+    main{
+        height:auto;
+
+        grid-template-columns:1fr;
+    }
+
+    .visualStage{
+        min-height:160px;
+    }
+
+    #mainAlert{
+        margin-left:10px;
+        margin-right:10px;
+    }
+
+    main{
+        padding-left:10px;
+        padding-right:10px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- =======================================================
+     HEADER
+======================================================== -->
+
+<header>
+
+    <div class="logo">
+        Echo<span>Sense</span>
+    </div>
+
+    <div class="status-pill live-dot">
+        LIVE
+    </div>
+
+    <div class="status-pill" id="source">
+        Connecting...
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="status-pill num" id="processing">
+        -- ms
+    </div>
+
+    <div class="status-pill num" id="clock">
+        --:--
+    </div>
+
+    <button id="listenAgain">
+        Listen again
+    </button>
+
+</header>
+
+
+<!-- =======================================================
+     MAIN INTELLIGENCE MESSAGE
+======================================================== -->
+
+<div id="mainAlert">
+
+    <div class="alertIcon" id="alertIcon">
+        ✓
+    </div>
+
+    <div class="alertContent">
+
+        <div class="alertTitle" id="alertTitle">
+            Starting EchoSense...
+        </div>
+
+        <div class="alertText" id="alertText">
+            Listening to the environment.
+        </div>
+
+    </div>
+
+    <div class="alertConfidence">
+
+        <b id="decisionConfidence">
+            --
+        </b>
+
+        <span>
+            decision confidence
+        </span>
+
+    </div>
+
+</div>
+
+
+<!-- =======================================================
+     MAIN
+======================================================== -->
+
+<main>
+
+<!-- =======================================================
+     LEFT SIDE
+======================================================== -->
+
+<section class="left">
+
+    <!-- WHAT IS HAPPENING -->
+
+    <div class="card nowCard">
+
+        <div class="nowLabel">
+            What is happening now?
+        </div>
+
+        <div id="activity">
+            Waiting...
+        </div>
+
+        <div class="activitySub" id="activitySub">
+            EchoSense is analyzing the room.
+        </div>
+
+        <div class="metrics">
+
+            <div class="metric">
+                <label>Confidence</label>
+                <b id="confidence">--</b>
+            </div>
+
+            <div class="metric">
+                <label>Occupancy</label>
+                <b id="occupancyText">Unknown</b>
+            </div>
+
+            <div class="metric">
+                <label>Environment</label>
+                <b id="environmentText">Monitoring</b>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- WAVEFORM -->
+
+    <div class="card visual waveCard">
+
+        <div class="cardTitle">
+            Live sound activity
+
+            <span>
+                privacy-safe envelope
+            </span>
+        </div>
+
+        <div class="visualStage">
+            <canvas id="wave"></canvas>
+        </div>
+
+    </div>
+
+
+    <!-- SPECTROGRAM -->
+
+    <div class="card visual specCard">
+
+        <div class="cardTitle">
+            Sound pattern
+
+            <span>
+                coarse spectrogram
+            </span>
+        </div>
+
+        <div class="visualStage">
+            <canvas id="spectrogram"></canvas>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =======================================================
+     RIGHT SIDE
+======================================================== -->
+
+<section class="right">
+
+
+    <!-- ENVIRONMENT STATUS -->
+
+    <div class="card">
+
+        <div class="cardTitle">
+            Environment status
+
+            <span id="statusBadge">
+                NORMAL
+            </span>
+        </div>
+
+        <div class="statusGrid">
+
+            <div class="statusBox">
+                <label>Current activity</label>
+                <b id="statusActivity">
+                    --
+                </b>
+            </div>
+
+            <div class="statusBox">
+                <label>Event type</label>
+                <b id="eventType">
+                    Normal activity
+                </b>
+            </div>
+
+            <div class="statusBox">
+                <label>Sound change</label>
+                <b id="suddenness">
+                    Low
+                </b>
+            </div>
+
+            <div class="statusBox">
+                <label>Acoustic familiarity</label>
+                <b id="familiarity">
+                    Normal
+                </b>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- DECISION -->
+
+    <div class="card">
+
+        <div class="cardTitle">
+            Environment change
+
+            <span>
+                decision layer
+            </span>
+        </div>
+
+        <div class="scoreRow">
+
+            <div>
+                <div class="scoreNumber num" id="score">
+                    0.00
+                </div>
+            </div>
+
+            <div class="stateBadge" id="scoreState">
+                NORMAL
+            </div>
+
+        </div>
+
+        <div class="scoreBar">
+            <i id="scoreBar"></i>
+        </div>
+
+        <div class="smallStats">
+
+            <span>
+                Acoustic novelty:
+                <b id="novelty">0.00</b>
+            </span>
+
+            <span>
+                Context surprise:
+                <b id="surprise">0.00</b>
+            </span>
+
+        </div>
+
+        <div id="reasons"></div>
+
+    </div>
+
+
+    <!-- OCCUPANCY -->
+
+    <div class="card">
+
+        <div class="cardTitle">
+            Estimated occupancy
+        </div>
+
+        <div class="occupancy" id="occupancy"></div>
+
+    </div>
+
+
+    <!-- ACTIVITY PROBABILITIES -->
+
+    <div class="card" style="flex:1;min-height:180px">
+
+        <div class="tabs">
+
+            <button class="active" data-tab="events">
+                Events
+            </button>
+
+            <button data-tab="prob">
+                Activity probabilities
+            </button>
+
+            <button data-tab="expected">
+                Expected now
+            </button>
+
+            <button data-tab="technical">
+                Technical
+            </button>
+
+        </div>
+
+
+        <!-- EVENTS -->
+
+        <div
+            class="tabPane active"
+            id="tab-events"
+        >
+
+            <div id="eventLog">
+                <div style="color:var(--muted)">
+                    No events yet.
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- PROBABILITIES -->
+
+        <div
+            class="tabPane"
+            id="tab-prob"
+        >
+
+            <div
+                class="probabilities"
+                id="probabilities"
+            ></div>
+
+        </div>
+
+
+        <!-- EXPECTED -->
+
+        <div
+            class="tabPane"
+            id="tab-expected"
+        >
+
+            <div
+                class="probabilities"
+                id="expected"
+            ></div>
+
+            <p
+                style="
+                    color:var(--muted);
+                    font-size:11px;
+                    margin-top:9px
+                "
+            >
+                Expected activity is learned from the room's
+                observed routine for the current hour.
+            </p>
+
+        </div>
+
+
+        <!-- TECHNICAL -->
+
+        <div
+            class="tabPane"
+            id="tab-technical"
+        >
+
+            <div class="tech">
+
+                <div class="techItem">
+                    <span>Model</span>
+                    <b id="model">--</b>
+                </div>
+
+                <div class="techItem">
+                    <span>Source</span>
+                    <b id="techSource">--</b>
+                </div>
+
+                <div class="techItem">
+                    <span>Audio energy</span>
+                    <b id="energy">--</b>
+                </div>
+
+                <div class="techItem">
+                    <span>Suddenness</span>
+                    <b id="techSuddenness">--</b>
+                </div>
+
+                <div class="techItem">
+                    <span>Novelty</span>
+                    <b id="techNovelty">--</b>
+                </div>
+
+                <div class="techItem">
+                    <span>Surprise</span>
+                    <b id="techSurprise">--</b>
+                </div>
+
+                <div class="techItem">
+                    <span>Decision score</span>
+                    <b id="techScore">--</b>
+                </div>
+
+                <div class="techItem">
+                    <span>Processing</span>
+                    <b id="techProcessing">--</b>
+                </div>
+
+                <div class="techItem">
+                    <span>Raw audio stored</span>
+                    <b class="good">0 bytes</b>
+                </div>
+
+                <div class="techItem">
+                    <span>Audio transmission</span>
+                    <b class="good">None</b>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+</main>
+
+
+<!-- =======================================================
+     TOASTS
+======================================================== -->
+
+<div id="toasts"></div>
+
+
+<!-- =======================================================
+     LISTENING OVERLAY
+======================================================== -->
+
+<div id="listen">
+
+    <div class="listenCircle">
+
+        <svg viewBox="0 0 120 120">
+
+            <circle
+                cx="60"
+                cy="60"
+                r="53"
+                stroke="#1c2b43"
+            />
+
+            <circle
+                id="listenArc"
+                cx="60"
+                cy="60"
+                r="53"
+                stroke="#2dd4bf"
+                stroke-linecap="round"
+                stroke-dasharray="333"
+                stroke-dashoffset="333"
+            />
+
+        </svg>
+
+        <div id="countdown">
+            10
+        </div>
+
+    </div>
+
+    <div id="listenTitle">
+        Listening to the room...
+    </div>
+
+    <div id="listenSub">
+        EchoSense is learning the current acoustic environment
+        before interpreting unusual changes.
+    </div>
+
+    <button id="skipListen">
+        Skip
+    </button>
+
+</div>
+
+
+<script>
+
+/* =========================================================
+   CONFIGURATION
+========================================================= */
+
+const LISTEN_SECONDS = 10;
+
+const $ = id =>
+    document.getElementById(id);
+
+const clamp = (
+    v,
+    a = 0,
+    b = 1
+) =>
+    Math.min(
+        b,
+        Math.max(a, v)
+    );
+
+
+const cap = text => {
+
+    if(!text)
+        return "";
+
+    return String(text)
+        .replaceAll("_"," ")
+        .replace(/\b\w/g,c=>c.toUpperCase());
+
+};
+
+
+/* =========================================================
+   GLOBAL STATE
+========================================================= */
+
+let LIVE = false;
+
+let lastSeq = -1;
+
+let ready = false;
+
+let history = [];
+
+let targetScore = 0;
+
+let displayScore = 0;
+
+let lastStatus = "";
+
+let lastActivity = "";
+
+let lastToastSeq = -1;
+
+
+/* =========================================================
+   ACTIVITY LIST
+========================================================= */
+
+const ACTIVITIES = [
+
+    "airplane",
+    "breathing",
+    "brushing_teeth",
+    "can_opening",
+    "car_horn",
+    "cat",
+    "chainsaw",
+    "chirping_birds",
+    "church_bells",
+    "clapping",
+    "clock_alarm",
+    "clock_tick",
+    "coughing",
+    "cow",
+    "crackling_fire",
+    "crickets",
+    "crow",
+    "crying_baby",
+    "dog",
+    "door_wood_creaks",
+    "door_wood_knock",
+    "drinking_sipping",
+    "engine",
+    "fireworks",
+    "footsteps",
+    "frog",
+    "glass_breaking",
+    "hand_saw",
+    "helicopter",
+    "hen",
+    "insects",
+    "keyboard_typing",
+    "laughing",
+    "mouse_click",
+    "pig",
+    "pouring_water",
+    "rain",
+    "rooster",
+    "sea_waves",
+    "sheep",
+    "siren",
+    "sneezing",
+    "snoring",
+    "thunderstorm",
+    "toilet_flush",
+    "train",
+    "vacuum_cleaner",
+    "washing_machine",
+    "water_drops",
+    "wind"
+
+];
+
+
+/* =========================================================
+   OCCUPANCY
+========================================================= */
+
+const OCCUPANCY = [
+
+    "Unknown / Non-human",
+    "1 person",
+    "2-3 people",
+    "Crowd (4+)"
+
+];
+
+$('occupancy').innerHTML =
+    OCCUPANCY
+        .map(
+            x => `<div class="occ">${x}</div>`
+        )
+        .join("");
+
+
+/* =========================================================
+   PROBABILITY UI
+========================================================= */
+
+function makeProbabilityRows(
+    containerId,
+    prefix
+){
+
+    $(containerId).innerHTML =
+        ACTIVITIES
+            .map(
+                (a,i) => `
+
+                <div class="prob">
+
+                    <div class="probTop">
+
+                        <span>
+                            ${cap(a)}
+                        </span>
+
+                        <b
+                            id="${prefix}value${i}"
+                            class="num"
+                        >
+                            0%
+                        </b>
+
+                    </div>
+
+                    <div class="probBar">
+
+                        <i
+                            id="${prefix}bar${i}"
+                        ></i>
+
+                    </div>
+
+                </div>
+                `
+            )
+            .join("");
+
+}
+
+makeProbabilityRows(
+    "probabilities",
+    "p"
+);
+
+makeProbabilityRows(
+    "expected",
+    "e"
+);
+
+
+/* =========================================================
+   TABS
+========================================================= */
+
+document
+    .querySelector(".tabs")
+    .parentElement
+    .querySelector(".tabs")
+    .addEventListener(
+        "click",
+        function(e){
+
+            const tab =
+                e.target.dataset.tab;
+
+            if(!tab)
+                return;
+
+            document
+                .querySelectorAll(".tabs button")
+                .forEach(
+                    b =>
+                    b.classList.toggle(
+                        "active",
+                        b === e.target
+                    )
+                );
+
+            document
+                .querySelectorAll(".tabPane")
+                .forEach(
+                    p =>
+                    p.classList.toggle(
+                        "active",
+                        p.id === "tab-" + tab
+                    )
+                );
+
+        }
+    );
+
+
+/* =========================================================
+   TOAST
+========================================================= */
+
+function toast(
+    title,
+    text,
+    high = false
+){
+
+    const box =
+        $("toasts");
+
+    const el =
+        document.createElement("div");
+
+    el.className =
+        "toast" +
+        (high ? " high" : "");
+
+    el.innerHTML = `
+
+        <b>${title}</b>
+
+        <small>
+            ${text || ""}
+        </small>
+
+    `;
+
+    box.prepend(el);
+
+    while(
+        box.children.length > 3
+    ){
+
+        box.lastChild.remove();
+
+    }
+
+    setTimeout(
+        () => {
+
+            el.style.opacity = "0";
+
+            el.style.transform =
+                "translateX(20px)";
+
+            setTimeout(
+                () => el.remove(),
+                350
+            );
+
+        },
+        high ? 6500 : 3500
+    );
+
+}
+
+
+/* =========================================================
+   EVENT LOG
+========================================================= */
+
+function renderEvents(
+    events
+){
+
+    const box =
+        $("eventLog");
+
+    if(!events || !events.length){
+
+        box.innerHTML = `
+            <div style="color:var(--muted)">
+                No events yet.
+            </div>
+        `;
+
+        return;
+    }
+
+    box.innerHTML =
+        events
+            .map(
+                e => {
+
+                    let cls =
+                        e.tag === "HIGH"
+                            ? "tagHigh"
+                            : e.tag === "WATCH"
+                            ? "tagWatch"
+                            : "tagInfo";
+
+                    return `
+
+                        <div class="event">
+
+                            <time>
+                                ${e.t}
+                            </time>
+
+                            <span
+                                class="eventTag ${cls}"
+                            >
+                                ${e.tag}
+                            </span>
+
+                            <span>
+                                ${e.text}
+                            </span>
+
+                        </div>
+
+                    `;
+
+                }
+            )
+            .join("");
+
+}
+
+
+/* =========================================================
+   MAIN ALERT
+========================================================= */
+
+function updateMainAlert(
+    s
+){
+
+    const panel =
+        $("mainAlert");
+
+    const status =
+        String(
+            s.status || "MONITORING"
+        ).toUpperCase();
+
+    panel.className = "";
+
+    const icon =
+        $("alertIcon");
+
+    if(status === "UNUSUAL"){
+
+        panel.classList.add(
+            "unusual"
+        );
+
+        icon.textContent = "!";
+
+        $("alertTitle").textContent =
+            s.headline ||
+            "Unusual acoustic event detected";
+
+        $("alertText").textContent =
+            s.message ||
+            "The acoustic environment changed.";
+
+    }
+
+    else if(
+        status === "UNRECOGNIZED"
+    ){
+
+        panel.classList.add(
+            "watch"
+        );
+
+        icon.textContent = "?";
+
+        $("alertTitle").textContent =
+            s.headline ||
+            "Unrecognized sound pattern";
+
+        $("alertText").textContent =
+            s.message ||
+            "The sound does not closely match learned activity.";
+
+    }
+
+    else if(
+        status === "MONITORING"
+    ){
+
+        panel.classList.add(
+            "watch"
+        );
+
+        icon.textContent = "•";
+
+        $("alertTitle").textContent =
+            s.headline ||
+            "Monitoring environment";
+
+        $("alertText").textContent =
+            s.message ||
+            "Collecting more information.";
+
+    }
+
+    else{
+
+        icon.textContent = "✓";
+
+        $("alertTitle").textContent =
+            s.headline ||
+            "Environment appears normal";
+
+        $("alertText").textContent =
+            s.message ||
+            "No unusual acoustic change detected.";
+
+    }
+
+    const dc =
+        Number(
+            s.decision_confidence ??
+            s.confidence ??
+            0
+        );
+
+    $("decisionConfidence").textContent =
+        Math.round(
+            dc * 100
+        ) + "%";
+
+}
+
+
+/* =========================================================
+   ENVIRONMENT STATUS
+========================================================= */
+
+function updateEnvironment(
+    s
+){
+
+    const status =
+        String(
+            s.status || "MONITORING"
+        ).toUpperCase();
+
+    $("statusBadge").textContent =
+        status;
+
+    $("statusActivity").textContent =
+        cap(s.activity);
+
+    $("eventType").textContent =
+        cap(
+            s.event ||
+            "normal activity"
+        );
+
+    const sudden =
+        Number(
+            s.suddenness || 0
+        );
+
+    $("suddenness").textContent =
+        sudden >= .7
+            ? "High"
+            : sudden >= .35
+            ? "Medium"
+            : "Low";
+
+    $("suddenness").className =
+        sudden >= .7
+            ? "danger"
+            : sudden >= .35
+            ? "warning"
+            : "good";
+
+    const novelty =
+        Number(
+            s.novelty || 0
+        );
+
+    $("familiarity").textContent =
+        novelty >= .7
+            ? "Unfamiliar"
+            : novelty >= .4
+            ? "Changed"
+            : "Familiar";
+
+    $("familiarity").className =
+        novelty >= .7
+            ? "danger"
+            : novelty >= .4
+            ? "warning"
+            : "good";
+
+}
+
+
+/* =========================================================
+   MAIN PREDICTION
+========================================================= */
+
+function updatePrediction(
+    s
+){
+
+    $("activity").textContent =
+        cap(s.activity);
+
+    $("statusActivity").textContent =
+        cap(s.activity);
+
+    const conf =
+        Number(
+            s.confidence || 0
+        );
+
+    $("confidence").textContent =
+        Math.round(
+            conf * 100
+        ) + "%";
+
+    $("activitySub").textContent =
+        s.message ||
+        "EchoSense is analyzing the environment.";
+
+    $("occupancyText").textContent =
+        s.occ_name ||
+        "Unknown";
+
+    const status =
+        String(
+            s.status || "MONITORING"
+        ).toUpperCase();
+
+    $("environmentText").textContent =
+        status === "NORMAL"
+            ? "Stable"
+            : status === "UNUSUAL"
+            ? "Changed"
+            : "Monitoring";
+
+    $("environmentText").className =
+        status === "UNUSUAL"
+            ? "danger"
+            : status === "UNRECOGNIZED"
+            ? "warning"
+            : "good";
+
+}
+
+
+/* =========================================================
+   OCCUPANCY
+========================================================= */
+
+function updateOccupancy(
+    s
+){
+
+    const index =
+        Number(
+            s.occ_idx || 0
+        );
+
+    [
+        ...$("occupancy").children
+    ]
+    .forEach(
+        (el,i) =>
+            el.classList.toggle(
+                "active",
+                i === index
+            )
+    );
+
+}
+
+
+/* =========================================================
+   REASONS
+========================================================= */
+
+function updateReasons(
+    s
+){
+
+    const reasons =
+        Array.isArray(
+            s.reasons
+        )
+            ? s.reasons
+            : [];
+
+    if(!reasons.length){
+
+        $("reasons").innerHTML = `
+            <div class="reason">
+                No strong unusual-event indicators
+            </div>
+        `;
+
+        return;
+    }
+
+    $("reasons").innerHTML =
+        reasons
+            .slice(0,5)
+            .map(
+                r =>
+                `<div class="reason">
+                    ${r}
+                </div>`
+            )
+            .join("");
+
+}
+
+
+/* =========================================================
+   SCORE
+========================================================= */
+
+function updateScore(
+    s
+){
+
+    targetScore =
+        clamp(
+            Number(
+                s.score || 0
+            )
+        );
+
+    $("score").textContent =
+        targetScore.toFixed(2);
+
+    $("novelty").textContent =
+        Number(
+            s.novelty || 0
+        ).toFixed(2);
+
+    $("surprise").textContent =
+        Number(
+            s.surprise || 0
+        ).toFixed(2);
+
+    const status =
+        String(
+            s.status || "MONITORING"
+        ).toUpperCase();
+
+    const badge =
+        $("scoreState");
+
+    badge.textContent =
+        status;
+
+    if(status === "UNUSUAL"){
+
+        badge.style.background =
+            "#4a1b27";
+
+        badge.style.color =
+            "var(--red)";
+
+        $("scoreBar").style.background =
+            "var(--red)";
+
+    }
+
+    else if(
+        status === "UNRECOGNIZED"
+        ||
+        status === "MONITORING"
+    ){
+
+        badge.style.background =
+            "#44360f";
+
+        badge.style.color =
+            "var(--yellow)";
+
+        $("scoreBar").style.background =
+            "var(--yellow)";
+
+    }
+
+    else{
+
+        badge.style.background =
+            "#12352f";
+
+        badge.style.color =
+            "var(--green)";
+
+        $("scoreBar").style.background =
+            "var(--green)";
+
+    }
+
+    $("scoreBar").style.width =
+        targetScore * 100 + "%";
+
+}
+
+
+/* =========================================================
+   PROBABILITIES
+========================================================= */
+
+function updateProbabilities(
+    probs,
+    expected
+){
+
+    if(!Array.isArray(probs))
+        return;
+
+    probs.forEach(
+        (value,i) => {
+
+            const p =
+                clamp(
+                    Number(value)
+                );
+
+            const pv =
+                $("pvalue" + i);
+
+            const pb =
+                $("pbar" + i);
+
+            if(pv)
+                pv.textContent =
+                    Math.round(
+                        p * 100
+                    ) + "%";
+
+            if(pb)
+                pb.style.width =
+                    p * 100 + "%";
+
+        }
+    );
+
+    if(
+        Array.isArray(expected)
+    ){
+
+        expected.forEach(
+            (value,i) => {
+
+                const p =
+                    clamp(
+                        Number(value)
+                    );
+
+                const ev =
+                    $("evalue" + i);
+
+                const eb =
+                    $("ebar" + i);
+
+                if(ev)
+                    ev.textContent =
+                        Math.round(
+                            p * 100
+                        ) + "%";
+
+                if(eb)
+                    eb.style.width =
+                        p * 100 + "%";
+
+            }
+        );
+
+    }
+
+}
+
+
+/* =========================================================
+   TECHNICAL
+========================================================= */
+
+function updateTechnical(
+    s
+){
+
+    $("model").textContent =
+        s.model || "--";
+
+    $("techSource").textContent =
+        s.source_name ||
+        s.source ||
+        "--";
+
+    $("energy").textContent =
+        Number(
+            s.energy || 0
+        ).toFixed(3);
+
+    $("techSuddenness").textContent =
+        Number(
+            s.suddenness || 0
+        ).toFixed(3);
+
+    $("techNovelty").textContent =
+        Number(
+            s.novelty || 0
+        ).toFixed(3);
+
+    $("techSurprise").textContent =
+        Number(
+            s.surprise || 0
+        ).toFixed(3);
+
+    $("techScore").textContent =
+        Number(
+            s.score || 0
+        ).toFixed(3);
+
+    $("techProcessing").textContent =
+        Number(
+            s.processing_ms ??
+            s.ms ??
+            0
+        ).toFixed(1)
+        + " ms";
+
+}
+
+
+/* =========================================================
+   LIVE WAVEFORM
+========================================================= */
+
+const waveCanvas =
+    $("wave");
+
+const waveCtx =
+    waveCanvas.getContext(
+        "2d"
+    );
+
+let waveTarget =
+    new Float32Array(128);
+
+let waveDisplay =
+    new Float32Array(128);
+
+
+function resizeCanvas(
+    canvas
+){
+
+    const r =
+        canvas.getBoundingClientRect();
+
+    const d =
+        window.devicePixelRatio || 1;
+
+    const w =
+        Math.max(
+            1,
+            Math.round(
+                r.width * d
+            )
+        );
+
+    const h =
+        Math.max(
+            1,
+            Math.round(
+                r.height * d
+            )
+        );
+
+    if(
+        canvas.width !== w
+        ||
+        canvas.height !== h
+    ){
+
+        canvas.width = w;
+        canvas.height = h;
+
+    }
+
+    return d;
+
+}
+
+
+function updateWave(
+    env
+){
+
+    if(!Array.isArray(env))
+        return;
+
+    const N =
+        waveTarget.length;
+
+    const start =
+        Math.max(
+            0,
+            N - env.length
+        );
+
+    waveTarget.fill(0);
+
+    env.forEach(
+        (v,i) => {
+
+            const idx =
+                start + i;
+
+            if(
+                idx >= 0 &&
+                idx < N
+            )
+                waveTarget[idx] =
+                    clamp(
+                        Number(v)
+                    );
+
+        }
+    );
+
+}
+
+
+function drawWave(){
+
+    const d =
+        resizeCanvas(
+            waveCanvas
+        );
+
+    const W =
+        waveCanvas.width;
+
+    const H =
+        waveCanvas.height;
+
+    waveCtx.clearRect(
+        0,
+        0,
+        W,
+        H
+    );
+
+    waveCtx.strokeStyle =
+        "#20304a";
+
+    waveCtx.lineWidth =
+        1 * d;
+
+    waveCtx.beginPath();
+
+    waveCtx.moveTo(
+        0,
+        H/2
+    );
+
+    waveCtx.lineTo(
+        W,
+        H/2
+    );
+
+    waveCtx.stroke();
+
+    for(
+        let i=0;
+        i<waveDisplay.length;
+        i++
+    ){
+
+        waveDisplay[i] +=
+            (
+                waveTarget[i]
+                -
+                waveDisplay[i]
+            ) * .22;
+
+        const x =
+            i /
+            waveDisplay.length *
+            W;
+
+        const bar =
+            Math.max(
+                2*d,
+                waveDisplay[i] *
+                H *
+                .85
+            );
+
+        waveCtx.fillStyle =
+            "#2dd4bf";
+
+        waveCtx.globalAlpha =
+            .25 +
+            waveDisplay[i] *
+            .75;
+
+        waveCtx.fillRect(
+            x,
+            (H-bar)/2,
+            Math.max(
+                1,
+                W /
+                waveDisplay.length
+            ),
+            bar
+        );
+
+    }
+
+    waveCtx.globalAlpha =
+        1;
+
+}
+
+
+/* =========================================================
+   SPECTROGRAM
+========================================================= */
+
+const specCanvas =
+    $("spectrogram");
+
+const specCtx =
+    specCanvas.getContext(
+        "2d"
+    );
+
+const specBuffer =
+    document.createElement(
+        "canvas"
+    );
+
+specBuffer.width = 64;
+specBuffer.height = 32;
+
+const specSmall =
+    specBuffer.getContext(
+        "2d"
+    );
+
+
+function heatColor(
+    value
+){
+
+    value =
+        clamp(
+            value
+        );
+
+    const r =
+        Math.round(
+            20 +
+            value * 220
+        );
+
+    const g =
+        Math.round(
+            35 +
+            value * 190
+        );
+
+    const b =
+        Math.round(
+            75 -
+            value * 55
+        );
+
+    return `rgb(${r},${g},${b})`;
+
+}
+
+
+function updateSpectrogram(
+    spec
+){
+
+    if(!Array.isArray(spec))
+        return;
+
+    specSmall.drawImage(
+        specBuffer,
+        -4,
+        0
+    );
+
+    const cols =
+        Math.min(
+            8,
+            spec.length
+        );
+
+    const start =
+        spec.length -
+        cols;
+
+    for(
+        let c=0;
+        c<cols;
+        c++
+    ){
+
+        const row =
+            spec[start+c];
+
+        if(!Array.isArray(row))
+            continue;
+
+        for(
+            let r=0;
+            r<row.length;
+            r++
+        ){
+
+            const v =
+                clamp(
+                    Number(row[r])
+                );
+
+            specSmall.fillStyle =
+                heatColor(v);
+
+            specSmall.fillRect(
+                56+c,
+                31-r,
+                1,
+                1
+            );
+
+        }
+
+    }
+
+}
+
+
+function drawSpectrogram(){
+
+    resizeCanvas(
+        specCanvas
+    );
+
+    specCtx.clearRect(
+        0,
+        0,
+        specCanvas.width,
+        specCanvas.height
+    );
+
+    specCtx.imageSmoothingEnabled =
+        true;
+
+    specCtx.drawImage(
+        specBuffer,
+        0,
+        0,
+        specCanvas.width,
+        specCanvas.height
+    );
+
+}
+
+
+/* =========================================================
+   ANIMATION
+========================================================= */
+
+function animation(){
+
+    displayScore +=
+        (
+            targetScore -
+            displayScore
+        ) * .12;
+
+    $("score").textContent =
+        displayScore.toFixed(2);
+
+    drawWave();
+
+    drawSpectrogram();
+
+    requestAnimationFrame(
+        animation
+    );
+
+}
+
+
+/* =========================================================
+   PROCESS ONE BACKEND RESULT
+========================================================= */
+
+function processState(
+    s
+){
+
+    if(
+        !s ||
+        s.warming_up
+    )
+        return;
+
+    if(
+        s.seq !== undefined
+        &&
+        s.seq === lastSeq
+    )
+        return;
+
+    if(
+        s.seq !== undefined
+    )
+        lastSeq = s.seq;
+
+
+    /* audio visualizations */
+
+    updateWave(
+        s.env
+    );
+
+    updateSpectrogram(
+        s.spec
+    );
+
+
+    /* main dashboard */
+
+    updateMainAlert(
+        s
+    );
+
+    updatePrediction(
+        s
+    );
+
+    updateEnvironment(
+        s
+    );
+
+    updateOccupancy(
+        s
+    );
+
+    updateScore(
+        s
+    );
+
+    updateReasons(
+        s
+    );
+
+
+    /* probability information */
+
+    updateProbabilities(
+        s.probs,
+        s.expected
+    );
+
+
+    /* technical */
+
+    updateTechnical(
+        s
+    );
+
+
+    /* event log */
+
+    if(
+        s.events
+    )
+        renderEvents(
+            s.events
+        );
+
+
+    /* header */
+
+    if(
+        s.model
+    ){
+
+        $("source").textContent =
+            (
+                s.source_name ||
+                s.source ||
+                "Live"
+            );
+
+    }
+
+    if(
+        s.processing_ms !== undefined
+    ){
+
+        $("processing").textContent =
+            Number(
+                s.processing_ms
+            ).toFixed(1)
+            + " ms";
+
+    }
+
+
+    if(
+        s.hour !== undefined
+    ){
+
+        $("clock").textContent =
+            String(
+                s.hour
+            ).padStart(
+                2,
+                "0"
+            )
+            + ":00";
+
+    }
+
+
+    /* =====================================================
+       EVENT TOAST
+    ===================================================== */
+
+    if(
+        s.seq !== undefined &&
+        s.seq !== lastToastSeq
+    ){
+
+        lastToastSeq =
+            s.seq;
+
+        const status =
+            String(
+                s.status ||
+                ""
+            ).toUpperCase();
+
+        if(
+            status === "UNUSUAL"
+            &&
+            s.raised
+        ){
+
+            toast(
+                "Unusual acoustic event",
+                s.message ||
+                "The acoustic environment changed.",
+                true
+            );
+
+        }
+
+        else if(
+            status === "UNRECOGNIZED"
+            &&
+            s.confidence >= .5
+        ){
+
+            toast(
+                "Unrecognized sound",
+                s.message ||
+                "The sound pattern is unfamiliar."
+            );
+
+        }
+
+    }
+
+}
+
+
+/* =========================================================
+   API POLLING
+========================================================= */
+
+function poll(){
+
+    fetch(
+        "/api/state",
+        {
+            cache:"no-store"
+        }
+    )
+
+    .then(
+        r => r.json()
+    )
+
+    .then(
+        s => {
+
+            LIVE = true;
+
+            processState(
+                s
+            );
+
+        }
+    )
+
+    .catch(
+        () => {
+
+            LIVE = false;
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   START LIVE BACKEND
+========================================================= */
+
+fetch(
+    "/api/state",
+    {
+        cache:"no-store"
+    }
+)
+
+.then(
+    r => {
+
+        if(!r.ok)
+            throw new Error();
+
+        return r.json();
+
+    }
+)
+
+.then(
+    s => {
+
+        LIVE = true;
+
+        processState(
+            s
+        );
+
+        setInterval(
+            poll,
+            250
+        );
+
+    }
+)
+
+.catch(
+    () => {
+
+        $("source").textContent =
+            "Backend unavailable";
+
+    }
+);
+
+
+/* =========================================================
+   LISTENING SCREEN
+========================================================= */
+
+let listenStart =
+    0;
+
+let listenRAF =
+    0;
+
+function startListening(){
+
+    ready = false;
+
+    $("listen")
+        .classList
+        .remove("hidden");
+
+    listenStart =
+        performance.now();
+
+    cancelAnimationFrame(
+        listenRAF
+    );
+
+    function loop(){
+
+        const elapsed =
+            (
+                performance.now()
+                -
+                listenStart
+            ) / 1000;
+
+        const progress =
+            clamp(
+                elapsed /
+                LISTEN_SECONDS
+            );
+
+        $("listenArc")
+            .style
+            .strokeDashoffset =
+                333 *
+                (1-progress);
+
+        $("countdown").textContent =
+            Math.max(
+                0,
+                Math.ceil(
+                    LISTEN_SECONDS *
+                    (1-progress)
+                )
+            );
+
+        if(
+            progress < 1
+        ){
+
+            listenRAF =
+                requestAnimationFrame(
+                    loop
+                );
+
+        }
+
+        else{
+
+            finishListening();
+
+        }
+
+    }
+
+    loop();
+
+}
+
+
+function finishListening(){
+
+    cancelAnimationFrame(
+        listenRAF
+    );
+
+    $("listenTitle").textContent =
+        "Environment ready";
+
+    $("listenSub").textContent =
+        "EchoSense is now continuously analyzing the room.";
+
+    $("countdown").textContent =
+        "✓";
+
+    setTimeout(
+        () => {
+
+            $("listen")
+                .classList
+                .add("hidden");
+
+            ready = true;
+
+        },
+        800
+    );
+
+}
+
+
+$("skipListen").onclick =
+    () => {
+
+        finishListening();
+
+    };
+
+
+$("listenAgain").onclick =
+    () => {
+
+        startListening();
+
+    };
+
+
+/* =========================================================
+   START
+========================================================= */
+
+startListening();
+
+requestAnimationFrame(
+    animation
+);
+
+</script>
+
+</body>
+</html>
